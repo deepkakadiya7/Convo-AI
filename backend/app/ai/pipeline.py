@@ -30,6 +30,8 @@ class LiveCall:
     peak_risk: int = 0
     risk_reason: str | None = None
     pii_count: int = 0
+    kb: object | None = None  # the organization's KnowledgeIndex
+    threshold: int = 70
 
     def next_seq(self) -> int:
         return len(self.turns)
@@ -93,11 +95,11 @@ class LiveCall:
             },
             "talk_ratio": qa.talk_ratio(self.turns),
             "suggestions": coach.suggestions(self.turns, intent_key, risk, (last or {}).get("pii") or []),
-            "articles": coach.articles(self.turns, intent_key),
+            "articles": coach.articles(self.turns, intent_key, kb=self.kb),  # type: ignore[arg-type]
         }
 
 
-def final_analysis(turns: list[dict], peak_risk: int | None = None, risk_reason: str | None = None) -> dict:
+def final_analysis(turns: list[dict], peak_risk: int | None = None, risk_reason: str | None = None, threshold: int | None = None) -> dict:
     """Synchronous part of the end-of-call analysis (no LLM)."""
     cust = [t for t in turns if t["speaker"] == "customer"]
     agent = [t for t in turns if t["speaker"] in ("agent", "ai")]
@@ -117,7 +119,7 @@ def final_analysis(turns: list[dict], peak_risk: int | None = None, risk_reason:
     s_avg = sum(t["sentiment"] for t in cust) / len(cust) if cust else 0.0
 
     transferred = any(TRANSFER.search(t["text"]) for t in agent)
-    escalated = transferred or peak_risk >= settings.escalation_threshold
+    escalated = transferred or peak_risk >= (threshold or settings.escalation_threshold)
     customer_happy = any(CUSTOMER_RESOLVED.search(t["text"]) for t in cust[-3:])
     solution = next((c for c in scorecard["criteria"] if c["key"] == "solution"), {}).get("score") or 0
     resolved = (customer_happy or s_end > 0.25) and solution >= 0.6 and not transferred

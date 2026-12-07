@@ -52,16 +52,17 @@ export function useSocket(path: string | null, onMessage: (msg: any) => void) {
       ws.onopen = () => {
         retry = 0;
         setStatus("open");
-        ping = setInterval(() => ws.readyState === 1 && ws.send(path.startsWith("/ws/calls") ? '{"type":"ping"}' : "ping"), 25000);
+        ping = setInterval(() => ws.readyState === 1 && ws.send("{\"type\":\"ping\"}"), 25000);
       };
       ws.onmessage = (e) => {
         try {
           handler.current(JSON.parse(e.data));
         } catch { /* ignore malformed frames */ }
       };
-      ws.onclose = () => {
+      ws.onclose = (e) => {
         clearInterval(ping);
         setStatus("closed");
+        if (e.code === 4401 || e.code === 4404) return; // unauthorized / not found: don't hammer the server
         if (!stopped) timer = setTimeout(connect, Math.min(10000, 800 * 2 ** retry++));
       };
     };
@@ -173,4 +174,84 @@ export function useStreamingSpeech(lang: string, onSegment: (text: string) => vo
   useEffect(() => () => { wantRef.current = false; recRef.current?.abort(); }, []);
 
   return { supported, listening, interim, error, start, stop };
+}
+
+/** Keyboard shortcut helper: combo like "ctrl+m", "ctrl+/", "alt+e". */
+export function useHotkey(combo: string, fn: () => void, enabled = true) {
+  const ref = useRef(fn);
+  ref.current = fn;
+  useEffect(() => {
+    if (!enabled) return;
+    const parts = combo.toLowerCase().split("+");
+    const key = parts.pop()!;
+    const onKey = (e: KeyboardEvent) => {
+      if (parts.includes("ctrl") !== (e.ctrlKey || e.metaKey)) return;
+      if (parts.includes("alt") !== e.altKey) return;
+      if (parts.includes("shift") !== e.shiftKey) return;
+      if (e.key.toLowerCase() !== key) return;
+      e.preventDefault();
+      ref.current();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [combo, enabled]);
+}
+
+/**
+ * Records audio from the microphone and/or a shared browser tab (to capture
+ * the customer's side of a softphone / Meet / WhatsApp Web call) in short
+ * chunks, sending each chunk for server-side transcription.
+ */
+export function useChunkedRecorder(onChunk: (blob: Blob) => void, chunkMs = 7000) {
+  const [recording, setRecording] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const streams = useRef<MediaStream[]>([]);
+  const recorder = useRef<MediaRecorder | null>(null);
+  const timer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
+  const cb = useRef(onChunk);
+  cb.current = onChunk;
+
+  const stop = useCallback(() => {
+    clearInterval(timer.current);
+    if (recorder.current?.state === "recording") recorder.current.stop();
+    streams.current.forEach((s) => s.getTracks().forEach((t) => t.stop()));
+    streams.current = [];
+    setRecording(false);
+  }, []);
+
+  const start = useCallback(async (source: "tab" | "mic") => {
+    setError(null);
+    try {
+      const stream = source === "tab"
+        ? await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true })
+        : await navigator.mediaDevices.getUserMedia({ audio: true });
+      const audio = stream.getAudioTracks();
+      if (!audio.length) {
+        stream.getTracks().forEach((t) => t.stop());
+        setError("No audio in the shared tab. Tick \"Share tab audio\" when choosing the tab.");
+        return;
+      }
+      streams.current = [stream];
+      const audioOnly = new MediaStream(audio);
+      const begin = () => {
+        const r = new MediaRecorder(audioOnly, { mimeType: MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "" });
+        r.ondataavailable = (e) => { if (e.data.size > 2000) cb.current(e.data); };
+        r.start();
+        recorder.current = r;
+      };
+      begin();
+      // restart the recorder per chunk so every blob is a standalone, decodable file
+      timer.current = setInterval(() => {
+        if (recorder.current?.state === "recording") recorder.current.stop();
+        begin();
+      }, chunkMs);
+      audio[0]!.onended = stop;
+      setRecording(true);
+    } catch (e) {
+      setError(e instanceof Error && e.name === "NotAllowedError" ? "Permission denied for audio capture." : "Could not start audio capture.");
+    }
+  }, [chunkMs, stop]);
+
+  useEffect(() => stop, [stop]);
+  return { recording, error, start, stop, supported: typeof navigator !== "undefined" && !!navigator.mediaDevices };
 }

@@ -45,8 +45,14 @@ export default function CallDetailPage() {
               <h4 className="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-500">Action items</h4>
               <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-slate-600">{c.action_items.map((a, i) => <li key={i}>{a}</li>)}</ul>
             </>)}
-            <div className="mt-4 flex flex-wrap gap-1">{c.tags.map((t) => <Badge key={t}>{t}</Badge>)}<Badge>engine: {c.analysis_engine}</Badge>{c.pii_redactions > 0 && <Badge tone="rose">{c.pii_redactions} PII redactions</Badge>}</div>
+            <div className="mt-4 flex flex-wrap gap-1">{c.tags.map((t) => <Badge key={t}>{t}</Badge>)}<Badge>engine: {c.analysis_engine}</Badge><Badge tone="sky">source: {c.source}</Badge>{c.pii_redactions > 0 && <Badge tone="rose">{c.pii_redactions} PII redactions</Badge>}</div>
           </Card>
+
+          {(c.disposition || c.agent_notes) && (
+            <Card title="Agent wrap-up" action={c.disposition && <Badge tone="brand">{c.disposition}</Badge>}>
+              <p className="whitespace-pre-wrap text-sm text-slate-700">{c.agent_notes || "No notes."}</p>
+            </Card>
+          )}
 
           {c.qa && (
             <Card title="QA scorecard" action={<QaScore score={c.qa.score} grade={c.qa.grade} />}>

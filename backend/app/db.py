@@ -49,7 +49,18 @@ async def get_session() -> AsyncIterator[AsyncSession]:
 
 
 async def create_all() -> None:
+    """Create tables. A pre-2.0 schema (calls without org_id, demo data only) is dropped first."""
+    from sqlalchemy import inspect
+
     from . import models  # noqa: F401  (register tables)
 
+    def _sync(conn):
+        insp = inspect(conn)
+        if insp.has_table("calls") and "org_id" not in {c["name"] for c in insp.get_columns("calls")}:
+            for table in ("utterances", "callbacks", "calls", "knowledge_articles", "agents"):
+                if insp.has_table(table):
+                    conn.exec_driver_sql(f"DROP TABLE {table} CASCADE" if conn.dialect.name == "postgresql" else f"DROP TABLE {table}")
+        Base.metadata.create_all(conn)
+
     async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
+        await conn.run_sync(_sync)

@@ -1,24 +1,29 @@
 import { AlertTriangle, CheckCircle2, Clock, Gauge as GaugeIcon, Headphones, PhoneCall, ShieldAlert, Smile } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Bar, BarChart, CartesianGrid, Cell, ComposedChart, Legend, Line, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Badge, Button, Card, Empty, ErrorNote, Kpi, PageHeader, RiskBar, SentimentBadge, Spinner } from "../components/ui";
 import { api, type CallSummary } from "../lib/api";
 import { fmtDuration, fmtShortDate } from "../lib/format";
-import { useAsync, useSocket } from "../lib/hooks";
+import { useAuth } from "../lib/auth";
+import { useEvent } from "../lib/events";
+import { useAsync } from "../lib/hooks";
 
 const SENT_COLORS: Record<string, string> = { positive: "#10b981", neutral: "#94a3b8", negative: "#f43f5e" };
 
 interface Alert { title: string; message: string; at: string; call_id: string }
 
 export default function Dashboard() {
+  const { user, org } = useAuth();
+  const [params] = useSearchParams();
+  const manager = user?.role !== "agent";
   const [days, setDays] = useState(30);
   const overview = useAsync(() => api.overview(days), [days]);
   const live = useAsync(() => api.liveCalls(), []);
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const refreshTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  useSocket("/ws/supervisor", (msg) => {
+  useEvent((msg) => {
     if (msg.type === "call_started" || msg.type === "call_update") {
       live.setData((prev) => {
         const list = prev ?? [];
@@ -42,9 +47,20 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
+      {params.get("welcome") && (
+        <div className="rounded-xl border border-brand-100 bg-gradient-to-r from-brand-50 to-white p-5">
+          <h2 className="font-semibold text-slate-900">Welcome to {org?.name}'s workspace</h2>
+          <ol className="mt-2 grid gap-2 text-sm text-slate-600 md:grid-cols-4">
+            <li>1. <Link className="font-medium text-brand-600" to="/team">Add your agents and supervisors</Link></li>
+            <li>2. <Link className="font-medium text-brand-600" to="/knowledge">Edit the starter knowledge base</Link></li>
+            <li>3. <Link className="font-medium text-brand-600" to="/console">Take your first live call</Link></li>
+            <li>4. <Link className="font-medium text-brand-600" to="/settings">Connect your dialer via API key</Link></li>
+          </ol>
+        </div>
+      )}
       <PageHeader
-        title="Contact centre overview"
-        subtitle="Every call is transcribed, scored and analysed by the AI pipeline in real time."
+        title={manager ? "Contact centre overview" : `Hi ${user?.name.split(" ")[0]}, here's your performance`}
+        subtitle={manager ? "Every call is transcribed, scored and analysed by the AI pipeline in real time." : "Your calls, QA scores and customer sentiment. Only you and your supervisors see these."}
         actions={
           <>
             <select value={days} onChange={(e) => setDays(Number(e.target.value))} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
@@ -84,7 +100,7 @@ export default function Dashboard() {
           </div>
         </Card>
 
-        <Card title={<span className="flex items-center gap-2">Live calls <span className="live-dot h-2 w-2 rounded-full bg-rose-500" /></span>} action={<Link to="/monitor" className="text-xs font-medium text-brand-600">Open monitor</Link>}>
+        <Card title={<span className="flex items-center gap-2">Live calls <span className="live-dot h-2 w-2 rounded-full bg-rose-500" /></span>} action={manager ? <Link to="/floor" className="text-xs font-medium text-brand-600">Open live floor</Link> : undefined}>
           {liveCalls.length === 0 ? (
             <Empty>No calls in progress. <Link to="/console" className="ml-1 font-medium text-brand-600">Start one</Link></Empty>
           ) : (

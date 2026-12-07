@@ -2,17 +2,20 @@
 
 from __future__ import annotations
 
+import logging
 import os
-from dataclasses import dataclass, field
+import secrets
+from dataclasses import dataclass
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+log = logging.getLogger("vaanidesk.config")
 
 
 def _normalise_db_url(raw: str) -> tuple[str, dict]:
-    """Turn a Heroku/Neon/Render style URL into an async SQLAlchemy URL.
+    """Turn a Neon/Render style URL into an async SQLAlchemy URL.
 
-    asyncpg does not understand libpq query options such as ``sslmode`` or
-    ``channel_binding``, so they are stripped and SSL is passed via
-    ``connect_args`` instead.
+    asyncpg does not understand libpq options such as ``sslmode`` or
+    ``channel_binding``, so they are stripped and SSL goes via connect_args.
     """
     url = raw.strip()
     connect_args: dict = {}
@@ -41,8 +44,11 @@ def _bool(name: str, default: bool) -> bool:
 class Settings:
     database_url: str
     db_connect_args: dict
-    seed_demo: bool
+    secret_key: str
+    token_ttl_hours: int
+    demo_mode: bool
     seed_calls: int
+    allow_signup: bool
     cors_origins: list[str]
     static_dir: str
     groq_api_key: str
@@ -52,8 +58,7 @@ class Settings:
     sarvam_api_key: str
     sarvam_model: str
     escalation_threshold: int = 70
-    version: str = "1.0.0"
-    extra: dict = field(default_factory=dict)
+    version: str = "2.0.0"
 
     @property
     def llm_enabled(self) -> bool:
@@ -61,16 +66,20 @@ class Settings:
 
 
 def load_settings() -> Settings:
-    db_url, connect_args = _normalise_db_url(
-        os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./vaanidesk.db")
-    )
-    origins = os.getenv("CORS_ORIGINS", "*")
+    db_url, connect_args = _normalise_db_url(os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./vaanidesk.db"))
+    secret = os.getenv("SECRET_KEY", "")
+    if not secret:
+        secret = secrets.token_urlsafe(48)
+        log.warning("SECRET_KEY not set: using a random key, sessions reset on restart")
     return Settings(
         database_url=db_url,
         db_connect_args=connect_args,
-        seed_demo=_bool("SEED_DEMO", True),
+        secret_key=secret,
+        token_ttl_hours=int(os.getenv("TOKEN_TTL_HOURS", "12")),
+        demo_mode=_bool("DEMO_MODE", _bool("SEED_DEMO", True)),
         seed_calls=int(os.getenv("SEED_CALLS", "160")),
-        cors_origins=[o.strip() for o in origins.split(",") if o.strip()],
+        allow_signup=_bool("ALLOW_SIGNUP", True),
+        cors_origins=[o.strip() for o in os.getenv("CORS_ORIGINS", "*").split(",") if o.strip()],
         static_dir=os.getenv("STATIC_DIR", ""),
         groq_api_key=os.getenv("GROQ_API_KEY", ""),
         llm_base_url=os.getenv("LLM_BASE_URL", "https://api.groq.com/openai/v1"),

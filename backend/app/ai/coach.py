@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from . import qa
 from .intent_data import INTENTS
-from .knowledge import index
+from .knowledge import KnowledgeIndex, index as _default_index
 
 PLAYBOOK: dict[str, str] = {
     "billing_dispute": "Pull up the last two invoices, explain each line item, and raise a billing correction if a duplicate charge is confirmed.",
@@ -79,12 +79,12 @@ def suggestions(turns: list[dict], call_intent: str | None, risk: int, pii_kinds
     return out[:5]
 
 
-def articles(turns: list[dict], call_intent: str | None, k: int = 3) -> list[dict]:
+def articles(turns: list[dict], call_intent: str | None, k: int = 3, kb: KnowledgeIndex | None = None) -> list[dict]:
     customer = [t for t in turns if t["speaker"] == "customer"]
     query = " ".join(t["text"] for t in customer[-2:])
     if call_intent:
         query += " " + INTENTS.get(call_intent, "")
     return [
         {"id": d.id, "title": d.title, "category": d.category, "snippet": d.content[:220], "score": s}
-        for d, s in index.search(query, k=k)
+        for d, s in (kb or _default_index).search(query, k=k)
     ]

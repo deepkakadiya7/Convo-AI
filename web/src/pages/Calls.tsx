@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Badge, Button, Card, Empty, ErrorNote, PageHeader, QaScore, SentimentBadge, Spinner, inputClass } from "../components/ui";
 import { api } from "../lib/api";
 import { fmtDate, fmtDuration } from "../lib/format";
+import { useAuth } from "../lib/auth";
 import { useAsync } from "../lib/hooks";
 
 const PAGE = 20;
@@ -17,7 +18,8 @@ Agent: Is there anything else I can help you with? Have a great day.`;
 
 export default function Calls() {
   const navigate = useNavigate();
-  const agents = useAsync(() => api.agents(), []);
+  const { user } = useAuth();
+  const agents = useAsync(() => (user?.role === "agent" ? Promise.resolve([]) : api.agents().then((l) => l.filter((a) => a.role === "agent"))), []);
   const intents = useAsync(() => api.intents(), []);
   const [q, setQ] = useState("");
   const [query, setQuery] = useState("");
@@ -77,10 +79,10 @@ export default function Calls() {
           <select className="rounded-lg border border-slate-300 px-2 text-sm" value={filters.sentiment} onChange={set("sentiment")}>
             <option value="">Any sentiment</option><option value="positive">Positive</option><option value="neutral">Neutral</option><option value="negative">Negative</option>
           </select>
-          <select className="rounded-lg border border-slate-300 px-2 text-sm" value={filters.agent_id} onChange={set("agent_id")}>
+          {user?.role !== "agent" && <select className="rounded-lg border border-slate-300 px-2 text-sm" value={filters.agent_id} onChange={set("agent_id")}>
             <option value="">All agents</option>
             {(agents.data ?? []).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-          </select>
+          </select>}
           <select className="rounded-lg border border-slate-300 px-2 text-sm" value={filters.escalated} onChange={set("escalated")}>
             <option value="">Escalated?</option><option value="true">Escalated</option><option value="false">Not escalated</option>
           </select>

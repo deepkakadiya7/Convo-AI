@@ -1,34 +1,31 @@
-"""WebSocket fan-out hub.
+"""WebSocket fan-out hub with per-tenant channels and presence tracking.
 
-Two kinds of channels:
-  * ``call:<id>``  - everyone watching one call (the agent console and any
-                     supervisor listening in) gets each utterance and the
-                     refreshed insights.
-  * ``supervisor`` - the floor-wide feed: calls starting/ending, live risk
-                     and sentiment for every active call, alerts, callbacks.
+Channels:
+  * ``call:<id>``     - everyone on one call: the agent console and any
+                        supervisor listening in. Utterances, insights, coaching notes.
+  * ``floor:<org>``   - supervisors/admins of one organization: call started /
+                        updated / ended, escalation alerts, agent status, callbacks.
+  * ``user:<id>``     - one user's private feed (callbacks assigned to them,
+                        supervisor messages), joined by every signed-in tab.
 
-Single-process by design (one Render instance). To scale horizontally, swap
-``broadcast`` for Redis pub/sub; the channel names stay the same.
+Single process by design (one Render instance). To scale out, replace
+``broadcast`` with Redis pub/sub; channel names stay the same.
 """
 
 from __future__ import annotations
 
 import asyncio
 import json
-import logging
 from collections import defaultdict
 
 from fastapi import WebSocket
-
-log = logging.getLogger("vaanidesk.realtime")
-
-SUPERVISOR = "supervisor"
 
 
 class Hub:
     def __init__(self) -> None:
         self._channels: dict[str, set[WebSocket]] = defaultdict(set)
         self._lock = asyncio.Lock()
+        self.presence: dict[str, int] = defaultdict(int)  # user_id -> open event sockets
 
     async def join(self, channel: str, ws: WebSocket) -> None:
         async with self._lock:
@@ -52,7 +49,7 @@ class Hub:
         for ws in targets:
             try:
                 await ws.send_text(data)
-            except Exception:  # noqa: BLE001 - a closed socket must not break the others
+            except Exception:  # noqa: BLE001 - one closed socket must not break the rest
                 dead.append(ws)
         for ws in dead:
             await self.leave(channel, ws)
@@ -63,3 +60,11 @@ hub = Hub()
 
 def call_channel(call_id: str) -> str:
     return f"call:{call_id}"
+
+
+def floor_channel(org_id: str) -> str:
+    return f"floor:{org_id}"
+
+
+def user_channel(user_id: str) -> str:
+    return f"user:{user_id}"

@@ -2,11 +2,14 @@ import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Badge, Button, Card, ErrorNote, PageHeader, Spinner, inputClass } from "../components/ui";
 import { api, type Article, type ArticleHit } from "../lib/api";
+import { useAuth } from "../lib/auth";
 import { useAsync } from "../lib/hooks";
 
 const blank = { title: "", category: "General", content: "", tags: "", status: "published" };
 
 export default function Knowledge() {
+  const { can } = useAuth();
+  const editor = can("admin", "supervisor");
   const list = useAsync(() => api.knowledge(), []);
   const [form, setForm] = useState<typeof blank & { id?: string }>(blank);
   const [open, setOpen] = useState(false);
@@ -37,7 +40,7 @@ export default function Knowledge() {
   return (
     <div className="space-y-6">
       <PageHeader title="Knowledge base" subtitle="Powers live agent-assist suggestions and the customer self-service assistant. Edits are re-indexed instantly."
-        actions={<Button onClick={() => { setForm(blank); setOpen(true); }}><Plus className="h-4 w-4" /> New article</Button>} />
+        actions={editor && <Button onClick={() => { setForm(blank); setOpen(true); }}><Plus className="h-4 w-4" /> New article</Button>} />
 
       <Card title={<span className="flex items-center gap-2"><Search className="h-4 w-4" /> Test retrieval</span>}>
         <input className={inputClass} value={probe} onChange={(e) => setProbe(e.target.value)} placeholder="Type what a customer might say..." />
@@ -64,7 +67,7 @@ export default function Knowledge() {
       {list.error ? <ErrorNote error={list.error} onRetry={list.reload} /> : !list.data ? <Spinner /> : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {list.data.map((a) => (
-            <Card key={a.id} title={a.title} action={<span className="flex gap-1"><button aria-label="Edit" onClick={() => edit(a)} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><Pencil className="h-3.5 w-3.5" /></button><button aria-label="Delete" onClick={() => remove(a)} className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"><Trash2 className="h-3.5 w-3.5" /></button></span>}>
+            <Card key={a.id} title={a.title} action={editor && <span className="flex gap-1"><button aria-label="Edit" onClick={() => edit(a)} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><Pencil className="h-3.5 w-3.5" /></button><button aria-label="Delete" onClick={() => remove(a)} className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"><Trash2 className="h-3.5 w-3.5" /></button></span>}>
               <div className="mb-2 flex flex-wrap gap-1"><Badge tone="brand">{a.category}</Badge>{a.status === "draft" && <Badge tone="amber">draft</Badge>}{a.uses > 0 && <Badge tone="green">used {a.uses}x by bot</Badge>}</div>
               <p className="line-clamp-4 text-sm text-slate-600">{a.content}</p>
               <div className="mt-2 flex flex-wrap gap-1">{a.tags.map((t) => <span key={t} className="text-[11px] text-slate-400">#{t}</span>)}</div>
