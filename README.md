@@ -1,6 +1,6 @@
 # VaaniDesk: real-time AI call support
 
-**Live demo:** _LIVE_URL_ (free hosting: the first load after idle takes ~50 s to wake up)
+**Live demo:** https://vaanidesk-6tb2.onrender.com (free hosting: the first load after idle takes ~50 s to wake up)
 
 VaaniDesk is a contact-centre platform that listens to every support call as it happens and gives the agent, the supervisor and the QA team what they need in real time:
 
