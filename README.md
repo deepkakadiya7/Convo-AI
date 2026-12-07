@@ -1,6 +1,6 @@
 # Convo AI: real-time AI call support
 
-**Live demo:** https://vaanidesk-6tb2.onrender.com (free hosting: the first load after idle takes ~50 s to wake up)
+**Live demo:** https://convo-ai-deepk.vercel.app (free hosting: the first load after idle takes ~50 s to wake up)
 
 Convo AI is a contact-centre platform that listens to every support call as it happens and gives the agent, the supervisor and the QA team what they need in real time:
 
