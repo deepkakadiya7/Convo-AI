@@ -8,7 +8,7 @@ import secrets
 from dataclasses import dataclass
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-log = logging.getLogger("vaanidesk.config")
+log = logging.getLogger("convo.config")
 
 
 def _normalise_db_url(raw: str) -> tuple[str, dict]:
@@ -66,7 +66,7 @@ class Settings:
 
 
 def load_settings() -> Settings:
-    db_url, connect_args = _normalise_db_url(os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./vaanidesk.db"))
+    db_url, connect_args = _normalise_db_url(os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./convo.db"))
     secret = os.getenv("SECRET_KEY", "")
     if not secret:
         secret = secrets.token_urlsafe(48)

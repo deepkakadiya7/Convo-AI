@@ -26,7 +26,7 @@ from .models import Call, Callback, KnowledgeArticle, Organization, User, Uttera
 from .security import hash_password
 from .services import DEFAULT_ORG_SETTINGS, apply_analysis
 
-log = logging.getLogger("vaanidesk.seed")
+log = logging.getLogger("convo.seed")
 
 DEMO_SLUG = "vaanitel"
 DEMO_PASSWORD = os.getenv("DEMO_PASSWORD", "Demo@2026")

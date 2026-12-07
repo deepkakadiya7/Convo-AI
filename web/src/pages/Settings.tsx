@@ -171,7 +171,7 @@ function Developers() {
     <>
       {err && <ErrorNote error={err} />}
       <Card title={<span className="flex items-center gap-2"><KeyRound className="h-4 w-4" /> API keys</span>}>
-        <p className="mb-4 text-sm text-slate-500">Let your dialer or CCaaS platform stream calls into VaaniDesk. Keys are stored hashed; you see the full key once.</p>
+        <p className="mb-4 text-sm text-slate-500">Let your dialer or CCaaS platform stream calls into Convo AI. Keys are stored hashed; you see the full key once.</p>
         {created && (
           <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm">
             <div className="font-medium text-emerald-900">Copy your new key now. It won't be shown again.</div>
@@ -193,9 +193,9 @@ function Developers() {
         )}
       </Card>
       <Card title={<span className="flex items-center gap-2"><Webhook className="h-4 w-4" /> Webhook</span>}>
-        <p className="mb-4 text-sm text-slate-500">We POST <code>call.completed</code> with the summary, QA score and disposition to this URL, signed with <code>X-VaaniDesk-Signature: sha256=HMAC(secret, body)</code>.</p>
+        <p className="mb-4 text-sm text-slate-500">We POST <code>call.completed</code> with the summary, QA score and disposition to this URL, signed with <code>X-Convo-Signature: sha256=HMAC(secret, body)</code>.</p>
         <div className="grid gap-3">
-          <Field label="Endpoint URL (https)"><input className={inputClass} placeholder="https://crm.example.com/hooks/vaanidesk" value={hook.url} onChange={(e) => setHook({ ...hook, url: e.target.value })} /></Field>
+          <Field label="Endpoint URL (https)"><input className={inputClass} placeholder="https://crm.example.com/hooks/convo" value={hook.url} onChange={(e) => setHook({ ...hook, url: e.target.value })} /></Field>
           <Field label="Signing secret" hint={org?.settings.webhook_secret_set ? "A secret is set. Enter a new one to rotate it." : "Optional but recommended."}><input className={inputClass} type="password" value={hook.secret} onChange={(e) => setHook({ ...hook, secret: e.target.value })} autoComplete="off" /></Field>
           <div className="flex items-center gap-3"><Button onClick={saveHook}>Save webhook</Button>{msg && <span className="text-sm text-emerald-600">{msg}</span>}</div>
         </div>

@@ -1,4 +1,4 @@
-"""VaaniDesk: real-time AI call-support and call-quality platform."""
+"""Convo AI: real-time AI call-support and call-quality platform."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ from .routes import admin, auth, calls, ingest, public
 from .security import user_from_token
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-log = logging.getLogger("vaanidesk")
+log = logging.getLogger("convo")
 
 
 class _RedactTokens(logging.Filter):
@@ -78,7 +78,7 @@ async def lifespan(app: FastAPI):
     await db.engine.dispose()
 
 
-app = FastAPI(title="VaaniDesk API", version=settings.version, lifespan=lifespan,
+app = FastAPI(title="Convo AI API", version=settings.version, lifespan=lifespan,
               description="Real-time AI call support: live transcription, sentiment, intent, QA scoring, agent assist and supervisor monitoring.")
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["*"], allow_headers=["*"],

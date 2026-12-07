@@ -1,8 +1,8 @@
-# VaaniDesk: real-time AI call support
+# Convo AI: real-time AI call support
 
 **Live demo:** https://vaanidesk-6tb2.onrender.com (free hosting: the first load after idle takes ~50 s to wake up)
 
-VaaniDesk is a contact-centre platform that listens to every support call as it happens and gives the agent, the supervisor and the QA team what they need in real time:
+Convo AI is a contact-centre platform that listens to every support call as it happens and gives the agent, the supervisor and the QA team what they need in real time:
 
 - **Live transcription** in the browser (Web Speech API, 9 Indian and English locales), with server-side Whisper (Groq) and Sarvam AI `saaras:v3` for recorded audio in Indian languages.
 - **Per-utterance AI analysis** streamed over WebSockets: PII redaction, sentiment, intent and escalation risk.
@@ -46,7 +46,7 @@ One utterance takes this path through the system:
 6. A live QA scorecard, coaching rules and TF-IDF knowledge retrieval run on the transcript so far.
 7. The utterance and the insights fan out to everyone on the call channel. A compact update goes to the supervisor channel.
 
-When the call ends, the full scorecard runs. VaaniDesk then decides whether the call was resolved or escalated, and writes the summary and action items, using an LLM when configured and an extractive method otherwise.
+When the call ends, the full scorecard runs. Convo AI then decides whether the call was resolved or escalated, and writes the summary and action items, using an LLM when configured and an extractive method otherwise.
 
 ## The AI, and how it is measured
 
@@ -59,7 +59,7 @@ When the call ends, the full scorecard runs. VaaniDesk then decides whether the 
 | Knowledge retrieval | TF-IDF cosine over title, tags, content | top-1 relevance tests |
 | PII | regex + Luhn check | cards, Aadhaar, PAN, phone, e-mail, UPI, OTP |
 
-Run `python -m app.ai.evaluate` in `backend/` to reproduce the numbers. The rule-based parts are deliberate: they are explainable, deterministic and cost nothing per call. The LLM is optional, and VaaniDesk falls back to the local result whenever a provider fails, so an outage never breaks a live call.
+Run `python -m app.ai.evaluate` in `backend/` to reproduce the numbers. The rule-based parts are deliberate: they are explainable, deterministic and cost nothing per call. The LLM is optional, and Convo AI falls back to the local result whenever a provider fails, so an outage never breaks a live call.
 
 ### QA scorecard
 
@@ -94,13 +94,13 @@ npm install
 npm run dev
 ```
 
-Without `DATABASE_URL`, VaaniDesk uses a local SQLite file. On first start it seeds 8 agents, 20 knowledge-base articles and 160 generated call transcripts, each analysed by the real pipeline. See `.env.example` for the optional AI keys.
+Without `DATABASE_URL`, Convo AI uses a local SQLite file. On first start it seeds 8 agents, 20 knowledge-base articles and 160 generated call transcripts, each analysed by the real pipeline. See `.env.example` for the optional AI keys.
 
 Or build the whole thing as one container:
 
 ```bash
-docker build -t vaanidesk .
-docker run -p 8000:8000 -e DATABASE_URL=postgresql://... vaanidesk
+docker build -t convo-ai .
+docker run -p 8000:8000 -e DATABASE_URL=postgresql://... convo-ai
 ```
 
 ## API

@@ -1,4 +1,4 @@
-// Typed client for the VaaniDesk API.
+// Typed client for the Convo AI API.
 
 export const API_BASE: string = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "") ?? "";
 

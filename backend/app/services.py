@@ -22,7 +22,7 @@ from .ai.pipeline import LiveCall, final_analysis
 from .models import AuditLog, Call, KnowledgeArticle, Organization, User, Utterance, utcnow
 from .realtime import call_channel, floor_channel, hub, user_channel
 
-log = logging.getLogger("vaanidesk.services")
+log = logging.getLogger("convo.services")
 
 DEFAULT_ORG_SETTINGS = {
     "escalation_threshold": 70,
@@ -145,9 +145,9 @@ async def audit(org_id: str, user: User | None, action: str, detail: str = "") -
 
 async def _send_webhook(url: str, secret: str, event: str, payload: dict) -> None:
     body = json.dumps({"event": event, "data": payload}, default=str)
-    headers = {"Content-Type": "application/json", "X-VaaniDesk-Event": event}
+    headers = {"Content-Type": "application/json", "X-Convo-Event": event}
     if secret:
-        headers["X-VaaniDesk-Signature"] = "sha256=" + hmac.new(secret.encode(), body.encode(), hashlib.sha256).hexdigest()
+        headers["X-Convo-Signature"] = "sha256=" + hmac.new(secret.encode(), body.encode(), hashlib.sha256).hexdigest()
     try:
         async with httpx.AsyncClient(timeout=8) as client:
             await client.post(url, content=body, headers=headers)

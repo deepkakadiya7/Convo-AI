@@ -51,7 +51,7 @@ export default function Landing() {
           <div className="mx-auto max-w-3xl text-center">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-indigo-200"><span className="live-dot h-1.5 w-1.5 rounded-full bg-emerald-400" /> Real-time AI for Indian contact centres</span>
             <h1 className="mt-6 text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-6xl">Every call coached live.<br /><span className="bg-gradient-to-r from-indigo-300 to-fuchsia-300 bg-clip-text text-transparent">Every call scored.</span></h1>
-            <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-300">VaaniDesk listens to your support calls as they happen, tells agents what to say next, warns supervisors before a customer escalates, and QA-scores 100% of conversations, in English, Hindi and Hinglish.</p>
+            <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-300">Convo AI listens to your support calls as they happen, tells agents what to say next, warns supervisors before a customer escalates, and QA-scores 100% of conversations, in English, Hindi and Hinglish.</p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link to="/signup" className="inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 hover:bg-indigo-400">Create your workspace <ArrowRight className="h-4 w-4" /></Link>
               <a href="#demo" className="rounded-lg border border-white/15 px-5 py-3 text-sm font-semibold text-white hover:bg-white/5">Try the live demo</a>
@@ -97,7 +97,7 @@ export default function Landing() {
       <section id="features" className="py-20">
         <div className="mx-auto max-w-6xl px-6">
           <h2 className="text-3xl font-semibold tracking-tight text-slate-900">Built for the call, not after it</h2>
-          <p className="mt-2 max-w-2xl text-slate-500">Most QA tools score a handful of recordings days later. VaaniDesk works while the customer is still on the line.</p>
+          <p className="mt-2 max-w-2xl text-slate-500">Most QA tools score a handful of recordings days later. Convo AI works while the customer is still on the line.</p>
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map(({ icon: Icon, title, body }) => (
               <div key={title} className="rounded-2xl border border-slate-200 p-6 transition hover:shadow-md">
@@ -160,7 +160,7 @@ curl -X POST $VAANIDESK/api/v1/calls/$ID/segments \\
             <Link to="/signup" className="inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-400"><Users className="h-4 w-4" /> Create a workspace</Link>
             <Link to="/support/vaanitel" className="rounded-lg border border-white/15 px-5 py-3 text-sm font-semibold text-white hover:bg-white/5">Chat with the demo support bot</Link>
           </div>
-          <p className="text-xs text-slate-500">VaaniDesk · FastAPI, WebSockets, scikit-learn, React, PostgreSQL</p>
+          <p className="text-xs text-slate-500">Convo AI · FastAPI, WebSockets, scikit-learn, React, PostgreSQL</p>
         </div>
       </section>
     </div>

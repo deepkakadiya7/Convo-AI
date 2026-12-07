@@ -40,7 +40,7 @@ export function Logo({ light = false, compact = false }: { light?: boolean; comp
       </svg>
       {!compact && (
         <div className="leading-tight">
-          <div className={clsx("text-base font-semibold tracking-tight", light ? "text-white" : "text-slate-900")}>VaaniDesk</div>
+          <div className={clsx("text-base font-semibold tracking-tight", light ? "text-white" : "text-slate-900")}>Convo AI</div>
           <div className={clsx("text-[11px]", light ? "text-slate-400" : "text-slate-500")}>Real-time AI call support</div>
         </div>
       )}

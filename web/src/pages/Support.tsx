@@ -129,7 +129,7 @@ export default function Support() {
         {info.error && <p className="mt-4 text-center text-sm text-rose-600">This support page doesn't exist.</p>}
         {info.data?.is_demo ? (
           <p className="mt-4 text-center text-xs text-slate-400">Demo: try "my payment failed but money was debited", or "this is useless, I want a human". Sign in as a <Link className="underline" to="/login">supervisor</Link> in another tab to watch this chat on the live floor.</p>
-        ) : <p className="mt-4 text-center text-xs text-slate-400">Powered by VaaniDesk</p>}
+        ) : <p className="mt-4 text-center text-xs text-slate-400">Powered by Convo AI</p>}
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 """Optional LLM layer (any OpenAI-compatible endpoint; Groq by default).
 
-Everything in VaaniDesk works without it: the ML models and rules produce
+Everything in Convo AI works without it: the ML models and rules produce
 summaries, answers and scores on their own. When ``GROQ_API_KEY`` is set,
 summaries and self-service answers are upgraded to LLM output. Any LLM
 failure falls back silently to the local result, so a provider outage never
@@ -17,7 +17,7 @@ import httpx
 
 from ..config import settings
 
-log = logging.getLogger("vaanidesk.llm")
+log = logging.getLogger("convo.llm")
 
 
 def enabled() -> bool:
