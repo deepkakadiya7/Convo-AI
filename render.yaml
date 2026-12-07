@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: vaanidesk
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false          # Neon Postgres connection string
+      - key: SEED_DEMO
+        value: "true"
+      - key: GROQ_API_KEY    # optional: LLM summaries + Whisper transcription
+        sync: false
+      - key: SARVAM_API_KEY  # optional: Indian-language speech-to-text
+        sync: false
