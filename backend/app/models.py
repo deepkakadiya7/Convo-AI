@@ -23,6 +23,16 @@ ROLES = ("admin", "supervisor", "agent")
 STATUSES = ("available", "on_call", "wrap_up", "break", "offline")
 
 
+class AppSecret(Base):
+    """Server secrets generated on first boot (e.g. the JWT signing key when
+    SECRET_KEY isn't set), so sessions survive restarts without manual config."""
+
+    __tablename__ = "app_secrets"
+
+    key: Mapped[str] = mapped_column(String(40), primary_key=True)
+    value: Mapped[str] = mapped_column(String(200))
+
+
 class Organization(Base):
     __tablename__ = "organizations"
 

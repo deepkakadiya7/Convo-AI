@@ -44,9 +44,27 @@ for _name in ("uvicorn.access", "uvicorn.error"):
     logging.getLogger(_name).addFilter(_RedactTokens())
 
 
+async def _ensure_secret_key() -> None:
+    if os.getenv("SECRET_KEY"):
+        return
+    import secrets
+
+    from .models import AppSecret
+
+    async with db.SessionLocal() as s:
+        row = await s.get(AppSecret, "jwt_signing_key")
+        if not row:
+            row = AppSecret(key="jwt_signing_key", value=secrets.token_urlsafe(48))
+            s.add(row)
+            await s.commit()
+        object.__setattr__(settings, "secret_key", row.value)
+    log.info("Using the signing key stored in the database (set SECRET_KEY to override)")
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await db.create_all()
+    await _ensure_secret_key()
     classifier.warm()
     if settings.demo_mode:
         from .seed import seed_demo

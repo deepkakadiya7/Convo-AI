@@ -70,7 +70,7 @@ def load_settings() -> Settings:
     secret = os.getenv("SECRET_KEY", "")
     if not secret:
         secret = secrets.token_urlsafe(48)
-        log.warning("SECRET_KEY not set: using a random key, sessions reset on restart")
+        log.warning("SECRET_KEY not set: a signing key is generated and stored in the database at startup")
     return Settings(
         database_url=db_url,
         db_connect_args=connect_args,
